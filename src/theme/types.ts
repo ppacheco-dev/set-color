@@ -2,9 +2,33 @@ export type HudShape = 'rounded' | 'soft-square' | 'circle' | 'bevel';
 export type ButtonSurfaceStyle = 'gradient3d' | 'flat' | 'glass' | 'neon';
 export type SpinButtonStyle = 'classic-gold' | 'minimal-ring' | 'double-halo';
 
-export type HomeIconId = 'house' | 'house-solid' | 'door' | 'arrow-back' | 'grid';
-export type FullscreenIconId = 'corners' | 'arrows-diag' | 'frame' | 'monitor';
-export type InfoIconId = 'serif-i' | 'info-circle' | 'menu-bars' | 'book' | 'sliders';
+export type HomeIconId =
+  | 'house'
+  | 'house-solid'
+  | 'house-door'
+  | 'house-circle'
+  | 'door'
+  | 'arrow-back'
+  | 'chevron-back'
+  | 'grid';
+export type FullscreenIconId =
+  | 'corners'
+  | 'arrows-diag'
+  | 'arrows-4'
+  | 'frame'
+  | 'frame-bold'
+  | 'monitor'
+  | 'window-max'
+  | 'arrows-cross';
+export type InfoIconId =
+  | 'serif-i'
+  | 'info-circle'
+  | 'info-solid'
+  | 'info-square'
+  | 'question-circle'
+  | 'menu-bars'
+  | 'book'
+  | 'doc-lines';
 export type SpinIconId = 'arrows-text' | 'play-triangle' | 'arrows-only' | 'sparkle-play';
 export type SoundIconId = 'speaker' | 'music-note' | 'headphones' | 'bell';
 export type TurboIconId = 'bolt' | 'fast-forward' | 'gauge' | 'flame';

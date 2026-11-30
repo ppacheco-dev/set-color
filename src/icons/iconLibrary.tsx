@@ -22,24 +22,34 @@ export interface IconOption<T extends string> {
 export const HOME_ICON_OPTIONS: IconOption<HomeIconId>[] = [
   { id: 'house', label: 'Casa clásica' },
   { id: 'house-solid', label: 'Casa sólida' },
+  { id: 'house-door', label: 'Casa con puerta' },
+  { id: 'house-circle', label: 'Casa en círculo' },
   { id: 'door', label: 'Puerta Lobby' },
   { id: 'arrow-back', label: 'Flecha volver' },
+  { id: 'chevron-back', label: 'Volver círculo' },
   { id: 'grid', label: 'Cuadrícula' },
 ];
 
 export const FULLSCREEN_ICON_OPTIONS: IconOption<FullscreenIconId>[] = [
   { id: 'corners', label: 'Esquinas' },
-  { id: 'arrows-diag', label: 'Diagonales' },
-  { id: 'frame', label: 'Marco' },
-  { id: 'monitor', label: 'Pantalla' },
+  { id: 'arrows-diag', label: '2 Diagonales' },
+  { id: 'arrows-4', label: '4 Flechas' },
+  { id: 'frame', label: 'Marco fino' },
+  { id: 'frame-bold', label: 'Marco grueso' },
+  { id: 'monitor', label: 'Pantalla TV' },
+  { id: 'window-max', label: 'Ventana ampliar' },
+  { id: 'arrows-cross', label: 'Expandir cruz' },
 ];
 
 export const INFO_ICON_OPTIONS: IconOption<InfoIconId>[] = [
   { id: 'serif-i', label: 'i Clásica' },
   { id: 'info-circle', label: 'Círculo i' },
+  { id: 'info-solid', label: 'i Rellena' },
+  { id: 'info-square', label: 'Cuadro i' },
+  { id: 'question-circle', label: 'Ayuda ?' },
   { id: 'menu-bars', label: 'Menú 3 líneas' },
   { id: 'book', label: 'Libro reglas' },
-  { id: 'sliders', label: 'Controles' },
+  { id: 'doc-lines', label: 'Hoja reglas' },
 ];
 
 export const SPIN_ICON_OPTIONS: IconOption<SpinIconId>[] = [
@@ -114,6 +124,22 @@ export function renderHomeIcon(id: HomeIconId, size = 24): ReactNode {
           <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
         </svg>
       );
+    case 'house-door':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+          <path d="M9.5 21v-7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7" />
+        </svg>
+      );
+    case 'house-circle':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.8" />
+          <path d="M7.5 11.5 12 7.5l4.5 4" />
+          <path d="M8.8 11v5.2h6.4V11" />
+        </svg>
+      );
     case 'door':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -127,6 +153,13 @@ export function renderHomeIcon(id: HomeIconId, size = 24): ReactNode {
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M19 12H5" />
           <path d="m12 19-7-7 7-7" />
+        </svg>
+      );
+    case 'chevron-back':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="m13.5 8-4 4 4 4" />
         </svg>
       );
     case 'grid':
@@ -167,6 +200,19 @@ export function renderFullscreenIcon(id: FullscreenIconId, isFullscreen = false,
           <line x1="3" y1="21" x2="10" y2="14" />
         </svg>
       );
+    case 'arrows-4':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="15" y1="9" x2="21" y2="3" />
+          <polyline points="8 3 3 3 3 8" />
+          <line x1="9" y1="9" x2="3" y2="3" />
+          <polyline points="16 21 21 21 21 16" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <polyline points="8 21 3 21 3 16" />
+          <line x1="9" y1="15" x2="3" y2="21" />
+        </svg>
+      );
     case 'frame':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -177,12 +223,40 @@ export function renderFullscreenIcon(id: FullscreenIconId, isFullscreen = false,
           {isFullscreen && <rect x="9" y="9" width="6" height="6" rx="1" />}
         </svg>
       );
+    case 'frame-bold':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 9V5h4" />
+          <path d="M20 9V5h-4" />
+          <path d="M4 15v4h4" />
+          <path d="M20 15v4h-4" />
+        </svg>
+      );
     case 'monitor':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="2" y="3" width="20" height="14" rx="2.5" />
           <line x1="8" y1="21" x2="16" y2="21" />
           <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+      );
+    case 'window-max':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <polyline points="13 8 17 8 17 12" />
+          <line x1="11" y1="14" x2="17" y2="8" />
+        </svg>
+      );
+    case 'arrows-cross':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polyline points="9 5 12 2 15 5" />
+          <polyline points="9 19 12 22 15 19" />
+          <polyline points="5 9 2 12 5 15" />
+          <polyline points="19 9 22 12 19 15" />
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <line x1="2" y1="12" x2="22" y2="12" />
         </svg>
       );
   }
@@ -201,7 +275,33 @@ export function renderInfoIcon(id: InfoIconId, size = 24): ReactNode {
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" />
           <line x1="12" y1="16" x2="12" y2="11.5" />
-          <circle cx="12" cy="8" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="8" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'info-solid':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5Zm0 4.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-1.25 4.5a1 1 0 0 1 1-1h.5a1 1 0 0 1 1 1v4.75h.5a1 1 0 1 1 0 2h-3.5a1 1 0 1 1 0-2h.5v-3.75a1 1 0 0 1 0-1Z"
+          />
+        </svg>
+      );
+    case 'info-square':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4" />
+          <line x1="12" y1="16.2" x2="12" y2="11.5" />
+          <circle cx="12" cy="8.2" r="1.1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'question-circle':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M9.3 9.4a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.4-2.7 3.9" />
+          <circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none" />
         </svg>
       );
     case 'menu-bars':
@@ -214,15 +314,13 @@ export function renderInfoIcon(id: InfoIconId, size = 24): ReactNode {
       );
     case 'book':
       return <i className="ph ph-book-open" style={{ fontSize: size, lineHeight: 1 }} aria-hidden="true" />;
-    case 'sliders':
+    case 'doc-lines':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <line x1="4" y1="6" x2="20" y2="6" />
-          <circle cx="9" cy="6" r="2" fill="currentColor" />
-          <line x1="4" y1="12" x2="20" y2="12" />
-          <circle cx="15" cy="12" r="2" fill="currentColor" />
-          <line x1="4" y1="18" x2="20" y2="18" />
-          <circle cx="10" cy="18" r="2" fill="currentColor" />
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 3 14 8 19 8" />
+          <line x1="9" y1="13" x2="15" y2="13" />
+          <line x1="9" y1="17" x2="13" y2="17" />
         </svg>
       );
   }
