@@ -85,6 +85,7 @@ export const ORIGINAL_THEME: ThemeConfig = {
     borderRadius: 16,
   },
   buttons: {
+    syncWithModal: false,
     surfaceStyle: 'gradient3d',
     hudShape: 'rounded',
     hudBgTop: '#2c2c31',

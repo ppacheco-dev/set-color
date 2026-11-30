@@ -57,6 +57,8 @@ export interface ModalThemeConfig {
 }
 
 export interface UiButtonsThemeConfig {
+  /** Si es true, cambiar el color del modal actualiza automáticamente los botones UI */
+  syncWithModal: boolean;
   surfaceStyle: ButtonSurfaceStyle;
   hudShape: HudShape;
   hudBgTop: string;

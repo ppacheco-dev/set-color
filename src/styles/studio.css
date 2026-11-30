@@ -280,6 +280,89 @@ body,
   margin: 2px 0;
 }
 
+/* Switch grande para sincronizar color de ventana con botones UI */
+
+.sync-toggle-card {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sync-toggle-card:hover {
+  border-color: #64748b;
+  background: #f1f5f9;
+}
+
+.sync-toggle-card.is-on {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.sync-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sync-toggle-copy strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.sync-toggle-copy span {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.sync-toggle-card.is-on .sync-toggle-copy strong {
+  color: #1e3a8a;
+}
+
+.sync-switch-track {
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.sync-toggle-card.is-on .sync-switch-track {
+  background: #1d4ed8;
+}
+
+.sync-switch-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+}
+
+.sync-toggle-card.is-on .sync-switch-thumb {
+  transform: translateX(22px);
+}
+
 /* Presets rápidos */
 
 .presets-grid {

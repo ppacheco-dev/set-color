@@ -87,24 +87,52 @@ export default function EditorSidebar({
     onRequestPreview('game');
   };
 
-  const applyUnifiedButtonBg = (baseHex: string) => {
-    const bottom = darkenHex(baseHex, 14);
-    const border = isLightColor(baseHex) ? darkenHex(baseHex, 18) : lightenHex(baseHex, 16);
-    const autoIcon = isLightColor(baseHex) ? '#1e293b' : '#ffffff';
-    updateButtons({
-      hudBgTop: baseHex,
+  // Calcula una paleta completa y armónica para todos los UIButtons a partir de un color base
+  const buildButtonColorsFromBase = (
+    baseHex: string,
+    includePanelsAndSpin = false,
+  ): Partial<UiButtonsThemeConfig> => {
+    const isLight = isLightColor(baseHex);
+    const top = includePanelsAndSpin
+      ? isLight
+        ? lightenHex(baseHex, 4)
+        : lightenHex(baseHex, 7)
+      : baseHex;
+    const bottom = darkenHex(top, isLight ? 10 : 12);
+    const border = isLight ? darkenHex(baseHex, 18) : lightenHex(baseHex, 18);
+    const autoIcon = isLight ? '#1e293b' : '#ffffff';
+
+    const patch: Partial<UiButtonsThemeConfig> = {
+      hudBgTop: top,
       hudAutoGradient: true,
       hudBgBottom: bottom,
       hudBorder: border,
       hudIconColor: autoIcon,
-      sideBtnBgTop: baseHex,
+      sideBtnBgTop: top,
       sideBtnBgBottom: bottom,
       sideBtnBorder: border,
       sideBtnIconColor: autoIcon,
-      betBtnBgTop: lightenHex(baseHex, 4),
+      betBtnBgTop: lightenHex(top, 4),
       betBtnBgBottom: bottom,
       betBtnBorder: border,
       betBtnIconColor: autoIcon,
+    };
+
+    if (includePanelsAndSpin) {
+      patch.spinBgTop = lightenHex(baseHex, 10);
+      patch.spinBgBottom = darkenHex(baseHex, 8);
+      patch.spinTextColor = autoIcon;
+      patch.panelBg = darkenHex(baseHex, isLight ? 6 : 4);
+      patch.panelBorder = isLight ? darkenHex(baseHex, 24) : lightenHex(baseHex, 28);
+    }
+
+    return patch;
+  };
+
+  const applyUnifiedButtonBg = (baseHex: string) => {
+    updateButtons({
+      syncWithModal: false,
+      ...buildButtonColorsFromBase(baseHex, false),
     });
   };
 
@@ -127,12 +155,33 @@ export default function EditorSidebar({
     });
   };
 
+  const handleToggleSyncButtons = (enabled: boolean) => {
+    onChange((prev) => ({
+      ...prev,
+      buttons: {
+        ...prev.buttons,
+        syncWithModal: enabled,
+        ...(enabled ? buildButtonColorsFromBase(prev.modal.surface, true) : {}),
+      },
+    }));
+  };
+
   const handleSelectModalSurface = (hex: string) => {
-    updateModal({
-      surface: hex,
-      autoText: true,
-      autoBorder: true,
-    });
+    onChange((prev) => ({
+      ...prev,
+      modal: {
+        ...prev.modal,
+        surface: hex,
+        autoText: true,
+        autoBorder: true,
+      },
+      buttons: prev.buttons.syncWithModal
+        ? {
+            ...prev.buttons,
+            ...buildButtonColorsFromBase(hex, true),
+          }
+        : prev.buttons,
+    }));
   };
 
   const lightnessLevel =
@@ -205,6 +254,26 @@ export default function EditorSidebar({
                 swatches={MODAL_BG_SWATCHES}
                 onChange={handleSelectModalSurface}
               />
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={theme.buttons.syncWithModal}
+                className={`sync-toggle-card ${theme.buttons.syncWithModal ? 'is-on' : ''}`}
+                onClick={() => handleToggleSyncButtons(!theme.buttons.syncWithModal)}
+              >
+                <div className="sync-toggle-copy">
+                  <strong>Usar este mismo color en los botones</strong>
+                  <span>
+                    {theme.buttons.syncWithModal
+                      ? 'Activado: los botones cambian automáticamente junto con la ventana.'
+                      : 'Actívalo si quieres que todos los botones tengan el mismo color.'}
+                  </span>
+                </div>
+                <span className="sync-switch-track" aria-hidden="true">
+                  <span className="sync-switch-thumb" />
+                </span>
+              </button>
             </section>
 
             <section className="easy-card easy-card--featured">
@@ -374,6 +443,27 @@ export default function EditorSidebar({
           <div className="step-content">
             <section className="easy-card">
               <div className="easy-card-title">Color de los botones</div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={theme.buttons.syncWithModal}
+                className={`sync-toggle-card ${theme.buttons.syncWithModal ? 'is-on' : ''}`}
+                onClick={() => handleToggleSyncButtons(!theme.buttons.syncWithModal)}
+              >
+                <div className="sync-toggle-copy">
+                  <strong>Mismo color que las ventanas</strong>
+                  <span>
+                    {theme.buttons.syncWithModal
+                      ? 'Activado: siguen el color del modal. Si eliges un color abajo, se separan.'
+                      : 'Toca aquí para igualar los botones al color actual de la ventana.'}
+                  </span>
+                </div>
+                <span className="sync-switch-track" aria-hidden="true">
+                  <span className="sync-switch-thumb" />
+                </span>
+              </button>
+
               <SimpleColorPicker
                 label="Fondo de botones"
                 description="Cambia Inicio, Pantalla Completa, Info, Sonido, Rápido y botones − / +."
