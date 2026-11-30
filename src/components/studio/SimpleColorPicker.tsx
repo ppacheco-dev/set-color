@@ -62,44 +62,95 @@ interface SimpleColorPickerProps {
   label: string;
   description?: string;
   value: string;
+  defaultValue?: string;
   swatches: SwatchColor[];
   onChange: (hex: string) => void;
+  onReset?: () => void;
 }
 
 export default function SimpleColorPicker({
   label,
   description,
   value,
+  defaultValue,
   swatches,
   onChange,
+  onReset,
 }: SimpleColorPickerProps) {
   const current = normalizeHex(value, swatches[0]?.hex ?? '#161b22');
+  const normDefault = defaultValue ? normalizeHex(defaultValue) : null;
+  const isChanged = normDefault !== null && current !== normDefault;
+
+  // Garantiza que el color por defecto (original) siempre esté disponible primero para seleccionar
+  const effectiveSwatches: (SwatchColor & { isDefault?: boolean })[] = (() => {
+    if (!normDefault) return swatches;
+    const exists = swatches.some((sw) => normalizeHex(sw.hex) === normDefault);
+    if (exists) {
+      return [
+        ...swatches
+          .filter((sw) => normalizeHex(sw.hex) === normDefault)
+          .map((sw) => ({ ...sw, label: `${sw.label} (Por defecto)`, isDefault: true })),
+        ...swatches.filter((sw) => normalizeHex(sw.hex) !== normDefault),
+      ];
+    }
+    return [
+      { hex: normDefault, label: 'Color por defecto (Original)', isDefault: true },
+      ...swatches,
+    ];
+  })();
+
+  const handleReset = () => {
+    if (onReset) {
+      onReset();
+    } else if (normDefault) {
+      onChange(normDefault);
+    }
+  };
 
   return (
     <div className="simple-color-block">
       <div className="simple-color-header">
         <span className="simple-field-label">{label}</span>
-        <span className="simple-current-pill" title="Color actual">
-          <span className="simple-current-dot" style={{ backgroundColor: current }} />
-        </span>
+        <div className="simple-color-header-right">
+          {isChanged && normDefault && (
+            <button
+              type="button"
+              className="field-reset-btn"
+              onClick={handleReset}
+              title="Volver al color por defecto de El Gran Botín"
+            >
+              <span
+                className="field-reset-dot"
+                style={{ backgroundColor: normDefault }}
+                aria-hidden="true"
+              />
+              ↺ Original
+            </button>
+          )}
+          <span className="simple-current-pill" title="Color actual">
+            <span className="simple-current-dot" style={{ backgroundColor: current }} />
+          </span>
+        </div>
       </div>
       {description && <p className="simple-field-desc">{description}</p>}
 
       <div className="simple-swatch-grid">
-        {swatches.map((sw) => {
+        {effectiveSwatches.map((sw) => {
           const isSelected = normalizeHex(sw.hex) === current;
           return (
             <button
               key={sw.hex}
               type="button"
-              className={`simple-swatch-btn ${isSelected ? 'is-selected' : ''}`}
+              className={`simple-swatch-btn ${isSelected ? 'is-selected' : ''} ${
+                sw.isDefault ? 'is-default-swatch' : ''
+              }`}
               style={{ backgroundColor: sw.hex }}
-              onClick={() => onChange(sw.hex)}
+              onClick={() => (sw.isDefault && onReset ? onReset() : onChange(sw.hex))}
               title={sw.label}
               aria-label={`${label}: ${sw.label}`}
               aria-pressed={isSelected}
             >
-              {isSelected && (
+              {isSelected ? (
                 <span
                   className="simple-swatch-check"
                   style={{ color: isLightColor(sw.hex) ? '#0f172a' : '#ffffff' }}
@@ -107,7 +158,15 @@ export default function SimpleColorPicker({
                 >
                   ✓
                 </span>
-              )}
+              ) : sw.isDefault ? (
+                <span
+                  className="simple-swatch-default-tag"
+                  style={{ color: isLightColor(sw.hex) ? '#0f172a' : '#ffffff' }}
+                  aria-hidden="true"
+                >
+                  Orig
+                </span>
+              ) : null}
             </button>
           );
         })}

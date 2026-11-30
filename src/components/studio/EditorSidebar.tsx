@@ -7,8 +7,8 @@ import {
   renderHomeIcon,
   renderInfoIcon,
 } from '../../icons/iconLibrary';
-import { darkenHex, isLightColor, lightenHex } from '../../theme/colorUtils';
-import { THEME_PRESETS } from '../../theme/presets';
+import { darkenHex, isLightColor, lightenHex, normalizeHex } from '../../theme/colorUtils';
+import { ORIGINAL_THEME, THEME_PRESETS } from '../../theme/presets';
 import { resolveThemeColors } from '../../theme/resolveThemeCssVars';
 import type {
   ButtonSurfaceStyle,
@@ -64,6 +64,8 @@ export default function EditorSidebar({
   const [showButtonAdvanced, setShowButtonAdvanced] = useState(false);
 
   const resolved = resolveThemeColors(theme);
+  const origResolved = resolveThemeColors(ORIGINAL_THEME);
+  const eq = (a: string, b: string) => normalizeHex(a) === normalizeHex(b);
 
   const updateModal = (patch: Partial<ModalThemeConfig>) => {
     onChange((prev) => ({
@@ -184,6 +186,136 @@ export default function EditorSidebar({
     }));
   };
 
+  // Reinicios individuales por sección
+  const resetModalBgSection = () => {
+    onChange((prev) => ({
+      ...prev,
+      modal: {
+        ...prev.modal,
+        surface: ORIGINAL_THEME.modal.surface,
+        useGradient: ORIGINAL_THEME.modal.useGradient,
+        autoText: ORIGINAL_THEME.modal.autoText,
+        textMain: ORIGINAL_THEME.modal.textMain,
+        textMuted: ORIGINAL_THEME.modal.textMuted,
+        autoBorder: ORIGINAL_THEME.modal.autoBorder,
+        border: ORIGINAL_THEME.modal.border,
+      },
+      buttons: prev.buttons.syncWithModal
+        ? {
+            ...prev.buttons,
+            ...buildButtonColorsFromBase(ORIGINAL_THEME.modal.surface, true),
+          }
+        : prev.buttons,
+    }));
+  };
+
+  const resetModalInnerSection = () => {
+    updateModal({
+      autoInnerSurface: ORIGINAL_THEME.modal.autoInnerSurface,
+      innerLightenAmount: ORIGINAL_THEME.modal.innerLightenAmount,
+      innerSurface: ORIGINAL_THEME.modal.innerSurface,
+      autoSubSurface: ORIGINAL_THEME.modal.autoSubSurface,
+      subSurface: ORIGINAL_THEME.modal.subSurface,
+    });
+  };
+
+  const resetModalAccentSection = () => {
+    updateModal({ accent: ORIGINAL_THEME.modal.accent });
+  };
+
+  const resetButtonsColorSection = () => {
+    const ob = ORIGINAL_THEME.buttons;
+    updateButtons({
+      syncWithModal: false,
+      hudBgTop: ob.hudBgTop,
+      hudAutoGradient: ob.hudAutoGradient,
+      hudBgBottom: ob.hudBgBottom,
+      hudBorder: ob.hudBorder,
+      hudIconColor: ob.hudIconColor,
+      sideBtnBgTop: ob.sideBtnBgTop,
+      sideBtnBgBottom: ob.sideBtnBgBottom,
+      sideBtnBorder: ob.sideBtnBorder,
+      sideBtnIconColor: ob.sideBtnIconColor,
+      betBtnBgTop: ob.betBtnBgTop,
+      betBtnBgBottom: ob.betBtnBgBottom,
+      betBtnBorder: ob.betBtnBorder,
+      betBtnIconColor: ob.betBtnIconColor,
+      spinTextColor: ob.spinTextColor,
+    });
+  };
+
+  const resetTopIconsSection = () => {
+    updateIcons({
+      fullscreen: ORIGINAL_THEME.icons.fullscreen,
+      info: ORIGINAL_THEME.icons.info,
+      home: ORIGINAL_THEME.icons.home,
+    });
+  };
+
+  const resetSpinSection = () => {
+    const ob = ORIGINAL_THEME.buttons;
+    updateButtons({
+      spinStyle: ob.spinStyle,
+      spinRingColor: ob.spinRingColor,
+      spinBgTop: ob.spinBgTop,
+      spinBgBottom: ob.spinBgBottom,
+      spinArrowColor: ob.spinArrowColor,
+      spinTextColor: ob.spinTextColor,
+      spinPulseColor: ob.spinPulseColor,
+      turboActiveColor: ob.turboActiveColor,
+      hudActiveGlow: ob.hudActiveGlow,
+    });
+  };
+
+  const resetShapePanelsSection = () => {
+    const ob = ORIGINAL_THEME.buttons;
+    updateButtons({
+      hudShape: ob.hudShape,
+      panelBg: ob.panelBg,
+      panelOpacity: ob.panelOpacity,
+      panelBorder: ob.panelBorder,
+      panelLabelColor: ob.panelLabelColor,
+      betValueColor: ob.betValueColor,
+      resultLabelColor: ob.resultLabelColor,
+      resultValueColor: ob.resultValueColor,
+    });
+  };
+
+  // Detecta si cada sección difiere del original
+  const isModalBgDirty =
+    !eq(theme.modal.surface, ORIGINAL_THEME.modal.surface) || theme.buttons.syncWithModal;
+
+  const isModalInnerDirty =
+    theme.modal.autoInnerSurface !== ORIGINAL_THEME.modal.autoInnerSurface ||
+    theme.modal.innerLightenAmount !== ORIGINAL_THEME.modal.innerLightenAmount ||
+    !theme.modal.autoSubSurface ||
+    (!theme.modal.autoInnerSurface &&
+      !eq(theme.modal.innerSurface, ORIGINAL_THEME.modal.innerSurface));
+
+  const isModalAccentDirty = !eq(theme.modal.accent, ORIGINAL_THEME.modal.accent);
+
+  const isButtonsColorDirty =
+    theme.buttons.syncWithModal ||
+    !eq(theme.buttons.hudBgTop, ORIGINAL_THEME.buttons.hudBgTop) ||
+    !eq(theme.buttons.hudIconColor, ORIGINAL_THEME.buttons.hudIconColor) ||
+    !eq(theme.buttons.sideBtnBgTop, ORIGINAL_THEME.buttons.sideBtnBgTop) ||
+    !eq(theme.buttons.betBtnBgTop, ORIGINAL_THEME.buttons.betBtnBgTop);
+
+  const isTopIconsDirty =
+    theme.icons.fullscreen !== ORIGINAL_THEME.icons.fullscreen ||
+    theme.icons.info !== ORIGINAL_THEME.icons.info ||
+    theme.icons.home !== ORIGINAL_THEME.icons.home;
+
+  const isSpinDirty =
+    !eq(theme.buttons.spinRingColor, ORIGINAL_THEME.buttons.spinRingColor) ||
+    !eq(theme.buttons.spinBgTop, ORIGINAL_THEME.buttons.spinBgTop) ||
+    theme.buttons.spinStyle !== ORIGINAL_THEME.buttons.spinStyle;
+
+  const isShapePanelsDirty =
+    theme.buttons.hudShape !== ORIGINAL_THEME.buttons.hudShape ||
+    !eq(theme.buttons.panelBg, ORIGINAL_THEME.buttons.panelBg) ||
+    !eq(theme.buttons.resultValueColor, ORIGINAL_THEME.buttons.resultValueColor);
+
   const lightnessLevel =
     theme.modal.innerLightenAmount <= 6
       ? 'soft'
@@ -246,13 +378,28 @@ export default function EditorSidebar({
             </section>
 
             <section className="easy-card">
-              <div className="easy-card-title">Color de las ventanas</div>
+              <div className="easy-card-header-row">
+                <div className="easy-card-title">Color de las ventanas</div>
+                {isModalBgDirty && (
+                  <button
+                    type="button"
+                    className="section-reset-btn"
+                    onClick={resetModalBgSection}
+                    title="Restaurar solo esta sección"
+                  >
+                    ↺ Reiniciar
+                  </button>
+                )}
+              </div>
+
               <SimpleColorPicker
                 label="Color principal del fondo"
                 description="Cambia el fondo de Cómo Ganar, Historial, Reglamento, Ajustes y Compra."
                 value={theme.modal.surface}
+                defaultValue={ORIGINAL_THEME.modal.surface}
                 swatches={MODAL_BG_SWATCHES}
                 onChange={handleSelectModalSurface}
+                onReset={resetModalBgSection}
               />
 
               <button
@@ -277,7 +424,19 @@ export default function EditorSidebar({
             </section>
 
             <section className="easy-card easy-card--featured">
-              <div className="easy-card-title">Recuadros de adentro (más claros)</div>
+              <div className="easy-card-header-row">
+                <div className="easy-card-title">Recuadros de adentro (más claros)</div>
+                {isModalInnerDirty && (
+                  <button
+                    type="button"
+                    className="section-reset-btn"
+                    onClick={resetModalInnerSection}
+                    title="Restaurar recuadros internos a su valor original"
+                  >
+                    ↺ Reiniciar
+                  </button>
+                )}
+              </div>
               <p className="easy-card-help">
                 Las tarjetas y secciones dentro de cada ventana se pueden aclarar solas o elegir un
                 color distinto.
@@ -348,20 +507,34 @@ export default function EditorSidebar({
                 <SimpleColorPicker
                   label="Color de los recuadros internos"
                   value={resolved.modalInnerSurface}
+                  defaultValue={origResolved.modalInnerSurface}
                   swatches={INNER_LIGHT_SWATCHES}
                   onChange={(innerSurface) =>
                     updateModal({ autoInnerSurface: false, innerSurface })
                   }
+                  onReset={resetModalInnerSection}
                 />
               )}
             </section>
 
             <section className="easy-card">
-              <div className="easy-card-title">Color destacado en ventanas</div>
+              <div className="easy-card-header-row">
+                <div className="easy-card-title">Color destacado en ventanas</div>
+                {isModalAccentDirty && (
+                  <button
+                    type="button"
+                    className="section-reset-btn"
+                    onClick={resetModalAccentSection}
+                  >
+                    ↺ Reiniciar
+                  </button>
+                )}
+              </div>
               <SimpleColorPicker
                 label="Botón Aceptar y pestaña activa"
                 description="También resalta los premios por figura y títulos de artículos."
                 value={theme.modal.accent}
+                defaultValue={ORIGINAL_THEME.modal.accent}
                 swatches={ACCENT_SWATCHES}
                 onChange={(accent) => updateModal({ accent })}
               />
@@ -383,45 +556,54 @@ export default function EditorSidebar({
                   <SimpleColorPicker
                     label="Sub-recuadros (artículos y filas alternas)"
                     value={resolved.modalSubSurface}
+                    defaultValue={origResolved.modalSubSurface}
                     swatches={INNER_LIGHT_SWATCHES}
                     onChange={(subSurface) =>
                       updateModal({ autoSubSurface: false, subSurface })
                     }
+                    onReset={() => updateModal({ autoSubSurface: true })}
                   />
-                  {!theme.modal.autoSubSurface && (
-                    <button
-                      type="button"
-                      className="link-reset-btn"
-                      onClick={() => updateModal({ autoSubSurface: true })}
-                    >
-                      Volver a sub-recuadros automáticos
-                    </button>
-                  )}
 
                   <SimpleColorPicker
                     label="Color de los bordes"
                     value={resolved.modalBorder}
+                    defaultValue={origResolved.modalBorder}
                     swatches={ICON_COLOR_SWATCHES}
                     onChange={(border) => updateModal({ autoBorder: false, border })}
+                    onReset={() =>
+                      updateModal({
+                        autoBorder: ORIGINAL_THEME.modal.autoBorder,
+                        border: ORIGINAL_THEME.modal.border,
+                      })
+                    }
                   />
 
                   <SimpleColorPicker
                     label="Color de las letras principales"
                     value={resolved.modalTextMain}
+                    defaultValue={ORIGINAL_THEME.modal.textMain}
                     swatches={ICON_COLOR_SWATCHES}
                     onChange={(textMain) => updateModal({ autoText: false, textMain })}
+                    onReset={() =>
+                      updateModal({ autoText: false, textMain: ORIGINAL_THEME.modal.textMain })
+                    }
                   />
 
                   <SimpleColorPicker
                     label="Color de texto secundario"
                     value={resolved.modalTextMuted}
+                    defaultValue={ORIGINAL_THEME.modal.textMuted}
                     swatches={ICON_COLOR_SWATCHES}
                     onChange={(textMuted) => updateModal({ autoText: false, textMuted })}
+                    onReset={() =>
+                      updateModal({ autoText: false, textMuted: ORIGINAL_THEME.modal.textMuted })
+                    }
                   />
 
                   <SimpleColorPicker
                     label="Color de montos ganadores"
                     value={theme.modal.winColor}
+                    defaultValue={ORIGINAL_THEME.modal.winColor}
                     swatches={ACCENT_SWATCHES}
                     onChange={(winColor) => updateModal({ winColor })}
                   />
@@ -429,6 +611,7 @@ export default function EditorSidebar({
                   <SimpleColorPicker
                     label='Botón "En silencio"'
                     value={theme.modal.secondaryBtn}
+                    defaultValue={ORIGINAL_THEME.modal.secondaryBtn}
                     swatches={BUTTON_BG_SWATCHES}
                     onChange={(secondaryBtn) => updateModal({ secondaryBtn })}
                   />
@@ -442,7 +625,19 @@ export default function EditorSidebar({
         {activeStep === 'buttons' && (
           <div className="step-content">
             <section className="easy-card">
-              <div className="easy-card-title">Color de los botones</div>
+              <div className="easy-card-header-row">
+                <div className="easy-card-title">Color de los botones</div>
+                {isButtonsColorDirty && (
+                  <button
+                    type="button"
+                    className="section-reset-btn"
+                    onClick={resetButtonsColorSection}
+                    title="Restaurar colores originales de los botones"
+                  >
+                    ↺ Reiniciar
+                  </button>
+                )}
+              </div>
 
               <button
                 type="button"
@@ -468,8 +663,10 @@ export default function EditorSidebar({
                 label="Fondo de botones"
                 description="Cambia Inicio, Pantalla Completa, Info, Sonido, Rápido y botones − / +."
                 value={theme.buttons.hudBgTop}
+                defaultValue={ORIGINAL_THEME.buttons.hudBgTop}
                 swatches={BUTTON_BG_SWATCHES}
                 onChange={applyUnifiedButtonBg}
+                onReset={resetButtonsColorSection}
               />
 
               <div className="easy-divider" />
@@ -478,6 +675,7 @@ export default function EditorSidebar({
                 label="Color de los íconos"
                 description="Color del dibujo dentro de cada botón."
                 value={theme.buttons.hudIconColor}
+                defaultValue={ORIGINAL_THEME.buttons.hudIconColor}
                 swatches={ICON_COLOR_SWATCHES}
                 onChange={applyUnifiedButtonIconColor}
               />
@@ -485,7 +683,19 @@ export default function EditorSidebar({
 
             {/* Dibujo de los 3 íconos solicitados: Pantalla completa, i y Home */}
             <section className="easy-card easy-card--featured">
-              <div className="easy-card-title">Dibujo de los 3 botones superiores</div>
+              <div className="easy-card-header-row">
+                <div className="easy-card-title">Dibujo de los 3 botones superiores</div>
+                {isTopIconsDirty && (
+                  <button
+                    type="button"
+                    className="section-reset-btn"
+                    onClick={resetTopIconsSection}
+                    title="Volver a los 3 dibujos originales"
+                  >
+                    ↺ Reiniciar
+                  </button>
+                )}
+              </div>
               <p className="easy-card-help">
                 Elige el dibujo que prefieras para Pantalla completa, Información (i) e Inicio.
               </p>
@@ -545,13 +755,36 @@ export default function EditorSidebar({
             </section>
 
             <section className="easy-card">
-              <div className="easy-card-title">Botón grande «Jugar»</div>
+              <div className="easy-card-header-row">
+                <div className="easy-card-title">Botón grande «Jugar»</div>
+                {isSpinDirty && (
+                  <button
+                    type="button"
+                    className="section-reset-btn"
+                    onClick={resetSpinSection}
+                    title="Restaurar el botón Jugar original"
+                  >
+                    ↺ Reiniciar
+                  </button>
+                )}
+              </div>
+
               <SimpleColorPicker
                 label="Color del borde y flechas"
                 description="También ilumina el botón Rápido (Turbo) cuando está encendido."
                 value={theme.buttons.spinRingColor}
+                defaultValue={ORIGINAL_THEME.buttons.spinRingColor}
                 swatches={SPIN_RING_SWATCHES}
                 onChange={applyUnifiedSpinAccent}
+                onReset={() =>
+                  updateButtons({
+                    spinRingColor: ORIGINAL_THEME.buttons.spinRingColor,
+                    spinArrowColor: ORIGINAL_THEME.buttons.spinArrowColor,
+                    spinPulseColor: ORIGINAL_THEME.buttons.spinPulseColor,
+                    turboActiveColor: ORIGINAL_THEME.buttons.turboActiveColor,
+                    hudActiveGlow: ORIGINAL_THEME.buttons.hudActiveGlow,
+                  })
+                }
               />
 
               <div className="easy-divider" />
@@ -559,6 +792,7 @@ export default function EditorSidebar({
               <SimpleColorPicker
                 label="Fondo interior del botón Jugar"
                 value={theme.buttons.spinBgTop}
+                defaultValue={ORIGINAL_THEME.buttons.spinBgTop}
                 swatches={BUTTON_BG_SWATCHES}
                 onChange={(hex) =>
                   updateButtons({
@@ -566,11 +800,30 @@ export default function EditorSidebar({
                     spinBgBottom: darkenHex(hex, 20),
                   })
                 }
+                onReset={() =>
+                  updateButtons({
+                    spinBgTop: ORIGINAL_THEME.buttons.spinBgTop,
+                    spinBgBottom: ORIGINAL_THEME.buttons.spinBgBottom,
+                  })
+                }
               />
             </section>
 
             <section className="easy-card">
-              <div className="easy-card-title">Forma y cajas de apuesta</div>
+              <div className="easy-card-header-row">
+                <div className="easy-card-title">Forma y cajas de apuesta</div>
+                {isShapePanelsDirty && (
+                  <button
+                    type="button"
+                    className="section-reset-btn"
+                    onClick={resetShapePanelsSection}
+                    title="Restaurar forma y cajas de apuesta originales"
+                  >
+                    ↺ Reiniciar
+                  </button>
+                )}
+              </div>
+
               <div className="choice-row-3">
                 {(
                   [
@@ -596,11 +849,18 @@ export default function EditorSidebar({
                 label="Fondo de Apuesta y Resultado"
                 description="Color de las dos cajas inferiores donde salen los montos."
                 value={theme.buttons.panelBg}
+                defaultValue={ORIGINAL_THEME.buttons.panelBg}
                 swatches={MODAL_BG_SWATCHES}
                 onChange={(panelBg) =>
                   updateButtons({
                     panelBg,
                     panelBorder: lightenHex(panelBg, 35),
+                  })
+                }
+                onReset={() =>
+                  updateButtons({
+                    panelBg: ORIGINAL_THEME.buttons.panelBg,
+                    panelBorder: ORIGINAL_THEME.buttons.panelBorder,
                   })
                 }
               />
@@ -667,6 +927,7 @@ export default function EditorSidebar({
                   <SimpleColorPicker
                     label="Borde de botones superiores"
                     value={theme.buttons.hudBorder}
+                    defaultValue={ORIGINAL_THEME.buttons.hudBorder}
                     swatches={SPIN_RING_SWATCHES}
                     onChange={(hudBorder) => updateButtons({ hudBorder })}
                   />
@@ -674,6 +935,7 @@ export default function EditorSidebar({
                   <SimpleColorPicker
                     label="Botones Sonido y Rápido"
                     value={theme.buttons.sideBtnBgTop}
+                    defaultValue={ORIGINAL_THEME.buttons.sideBtnBgTop}
                     swatches={BUTTON_BG_SWATCHES}
                     onChange={(hex) =>
                       updateButtons({
@@ -681,11 +943,19 @@ export default function EditorSidebar({
                         sideBtnBgBottom: darkenHex(hex, 15),
                       })
                     }
+                    onReset={() =>
+                      updateButtons({
+                        sideBtnBgTop: ORIGINAL_THEME.buttons.sideBtnBgTop,
+                        sideBtnBgBottom: ORIGINAL_THEME.buttons.sideBtnBgBottom,
+                        sideBtnBorder: ORIGINAL_THEME.buttons.sideBtnBorder,
+                      })
+                    }
                   />
 
                   <SimpleColorPicker
                     label="Botones − y + de Apuesta"
                     value={theme.buttons.betBtnBgTop}
+                    defaultValue={ORIGINAL_THEME.buttons.betBtnBgTop}
                     swatches={BUTTON_BG_SWATCHES}
                     onChange={(hex) =>
                       updateButtons({
@@ -693,11 +963,19 @@ export default function EditorSidebar({
                         betBtnBgBottom: darkenHex(hex, 15),
                       })
                     }
+                    onReset={() =>
+                      updateButtons({
+                        betBtnBgTop: ORIGINAL_THEME.buttons.betBtnBgTop,
+                        betBtnBgBottom: ORIGINAL_THEME.buttons.betBtnBgBottom,
+                        betBtnBorder: ORIGINAL_THEME.buttons.betBtnBorder,
+                      })
+                    }
                   />
 
                   <SimpleColorPicker
                     label="Color monto de Resultado"
                     value={theme.buttons.resultValueColor}
+                    defaultValue={ORIGINAL_THEME.buttons.resultValueColor}
                     swatches={SPIN_RING_SWATCHES}
                     onChange={(resultValueColor) => updateButtons({ resultValueColor })}
                   />
@@ -732,7 +1010,7 @@ export default function EditorSidebar({
               className="step-footer-btn step-footer-btn--success"
               onClick={onOpenExport}
             >
-              Listo · Enviar diseño ✓
+              Listo · Exportar ✓
             </button>
           </div>
         )}
