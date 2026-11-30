@@ -4,7 +4,7 @@ import ExportDialog from './components/studio/ExportDialog';
 import PreviewStage from './components/studio/PreviewStage';
 import { ORIGINAL_THEME } from './theme/presets';
 import type { PreviewStageMode, ThemeConfig } from './theme/types';
-import { loadInitialTheme, persistThemeToStorage } from './theme/urlSync';
+import { buildShareUrl, loadInitialTheme, persistThemeToStorage } from './theme/urlSync';
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeConfig>(() => loadInitialTheme());
@@ -12,10 +12,21 @@ export default function App() {
   const [stageMode, setStageMode] = useState<PreviewStageMode>('modal-howToWin');
   const [isComparingOriginal, setIsComparingOriginal] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     persistThemeToStorage(theme);
   }, [theme]);
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(buildShareUrl(theme));
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2200);
+    } catch {
+      setIsExportOpen(true);
+    }
+  };
 
   const handleStepChange = (step: EditorStep) => {
     setActiveStep(step);
@@ -61,12 +72,16 @@ export default function App() {
             Reiniciar
           </button>
 
+          <button type="button" className="top-btn" onClick={handleCopyShareLink}>
+            {copiedLink ? '¡URL copiada!' : 'Copiar URL'}
+          </button>
+
           <button
             type="button"
             className="top-btn top-btn--primary"
             onClick={() => setIsExportOpen(true)}
           >
-            Guardar y enviar
+            Exportar selección
           </button>
         </div>
       </header>
