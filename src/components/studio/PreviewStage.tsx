@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { buildThemeStyleObject } from '../../theme/resolveThemeCssVars';
 import type { PreviewStageMode, ThemeConfig } from '../../theme/types';
-import BetResultPanel from '../game/BetResultPanel';
+import BetResultPanel, { BetCard, ResultCard } from '../game/BetResultPanel';
 import HistoryTab from '../game/HistoryTab';
 import HudControls from '../game/HudControls';
 import ModalLarge, { type ModalInfoTabDef, type ModalInfoTabId } from '../game/ModalLarge';
@@ -268,10 +268,8 @@ export default function PreviewStage({
                     </>
                   ) : (
                     <>
-                      <BetResultPanel
+                      <BetCard
                         bet={bet}
-                        win={win}
-                        popKey={popKey}
                         isSpinning={isBusy}
                         isMobile={false}
                         betAdjustIcon={theme.icons.betAdjust}
@@ -290,6 +288,7 @@ export default function PreviewStage({
                           onToggleTurbo={() => setSpeedLevel((s) => (s === 2 ? 1 : 2))}
                         />
                       </div>
+                      <ResultCard win={win} popKey={popKey} isMobile={false} />
                     </>
                   )}
                 </div>
