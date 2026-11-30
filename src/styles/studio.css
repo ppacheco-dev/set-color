@@ -161,12 +161,12 @@ body,
   min-height: 0;
 }
 
-/* Pasos 1 · 2 · 3 */
+/* Pasos 1 · 2 */
 
 .step-nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
   padding: 14px 16px;
   background: #ffffff;
   border-bottom: 2px solid #e2e8f0;

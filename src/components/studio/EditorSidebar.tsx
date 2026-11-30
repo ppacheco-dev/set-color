@@ -1,31 +1,14 @@
 import { useState } from 'react';
 import {
-  BET_ADJUST_ICON_OPTIONS,
-  BUY_AUTO_ICON_OPTIONS,
-  BUY_MANUAL_ICON_OPTIONS,
   FULLSCREEN_ICON_OPTIONS,
   HOME_ICON_OPTIONS,
   INFO_ICON_OPTIONS,
-  MODAL_CLOSE_ICON_OPTIONS,
-  REPLAY_ICON_OPTIONS,
-  SETTINGS_TAB_ICON_OPTIONS,
-  SOUND_ICON_OPTIONS,
-  SPIN_ICON_OPTIONS,
-  TURBO_ICON_OPTIONS,
-  renderBetAdjustGlyph,
-  renderBuyAutoIcon,
-  renderBuyManualIcon,
   renderFullscreenIcon,
   renderHomeIcon,
   renderInfoIcon,
-  renderModalCloseIcon,
-  renderReplayIcon,
-  renderSettingsTabIcon,
-  renderSoundIcon,
-  renderTurboIcon,
 } from '../../icons/iconLibrary';
 import { darkenHex, isLightColor, lightenHex } from '../../theme/colorUtils';
-import { ICON_PACKS, THEME_PRESETS } from '../../theme/presets';
+import { THEME_PRESETS } from '../../theme/presets';
 import { resolveThemeColors } from '../../theme/resolveThemeCssVars';
 import type {
   ButtonSurfaceStyle,
@@ -45,7 +28,7 @@ import SimpleColorPicker, {
   MODAL_BG_SWATCHES,
 } from './SimpleColorPicker';
 
-export type EditorStep = 'modals' | 'buttons' | 'icons';
+export type EditorStep = 'modals' | 'buttons';
 
 interface EditorSidebarProps {
   theme: ThemeConfig;
@@ -96,17 +79,14 @@ export default function EditorSidebar({
     }));
   };
 
-  const updateIcons = (patch: Partial<IconConfig>, previewTarget?: PreviewStageMode) => {
+  const updateIcons = (patch: Partial<IconConfig>) => {
     onChange((prev) => ({
       ...prev,
       icons: { ...prev.icons, ...patch },
     }));
-    if (previewTarget) {
-      onRequestPreview(previewTarget);
-    }
+    onRequestPreview('game');
   };
 
-  // Cambia el color de todos los botones juntos de forma armónica y simple
   const applyUnifiedButtonBg = (baseHex: string) => {
     const bottom = darkenHex(baseHex, 14);
     const border = isLightColor(baseHex) ? darkenHex(baseHex, 18) : lightenHex(baseHex, 16);
@@ -164,7 +144,7 @@ export default function EditorSidebar({
 
   return (
     <aside className="studio-sidebar">
-      {/* Navegación clara en 3 pasos */}
+      {/* Navegación clara en 2 pasos */}
       <nav className="step-nav" aria-label="Pasos de personalización">
         <button
           type="button"
@@ -182,47 +162,40 @@ export default function EditorSidebar({
           <span className="step-num">2</span>
           <span className="step-label">Botones</span>
         </button>
-        <button
-          type="button"
-          className={`step-nav-btn ${activeStep === 'icons' ? 'is-active' : ''}`}
-          onClick={() => onStepChange('icons')}
-        >
-          <span className="step-num">3</span>
-          <span className="step-label">Íconos</span>
-        </button>
       </nav>
 
-      {/* Área de controles con buen tamaño de letra */}
+      {/* Área de controles */}
       <div className="sidebar-scroll">
-        {/* Presets rápidos al inicio */}
-        <section className="easy-card easy-card--presets">
-          <div className="easy-card-title">Estilos listos para probar</div>
-          <p className="easy-card-help">Toca cualquiera para ver cómo queda y luego cámbialo a tu gusto.</p>
-          <div className="presets-grid">
-            {THEME_PRESETS.map((preset) => {
-              const isCurrent = theme.name === preset.config.name;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={`preset-card ${isCurrent ? 'is-active' : ''}`}
-                  onClick={() => onSelectPreset(structuredClone(preset.config))}
-                >
-                  <span className="preset-dots">
-                    {preset.swatches.map((hex, i) => (
-                      <span key={i} className="preset-dot" style={{ backgroundColor: hex }} />
-                    ))}
-                  </span>
-                  <span className="preset-label">{preset.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
         {/* ══════════════ PASO 1: VENTANAS (MODALES) ══════════════ */}
         {activeStep === 'modals' && (
           <div className="step-content">
+            <section className="easy-card easy-card--presets">
+              <div className="easy-card-title">Estilos listos para probar</div>
+              <p className="easy-card-help">
+                Toca cualquiera para ver cómo queda y luego cámbialo a tu gusto.
+              </p>
+              <div className="presets-grid">
+                {THEME_PRESETS.map((preset) => {
+                  const isCurrent = theme.name === preset.config.name;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`preset-card ${isCurrent ? 'is-active' : ''}`}
+                      onClick={() => onSelectPreset(structuredClone(preset.config))}
+                    >
+                      <span className="preset-dots">
+                        {preset.swatches.map((hex, i) => (
+                          <span key={i} className="preset-dot" style={{ backgroundColor: hex }} />
+                        ))}
+                      </span>
+                      <span className="preset-label">{preset.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
             <section className="easy-card">
               <div className="easy-card-title">Color de las ventanas</div>
               <SimpleColorPicker
@@ -241,7 +214,6 @@ export default function EditorSidebar({
                 color distinto.
               </p>
 
-              {/* Muestra visual grande de ambos tonos */}
               <div className="tone-compare-bar">
                 <div className="tone-compare-box" style={{ backgroundColor: resolved.modalSurface }}>
                   <span style={{ color: resolved.modalTextMain }}>Fondo ventana</span>
@@ -326,7 +298,6 @@ export default function EditorSidebar({
               />
             </section>
 
-            {/* Ajuste fino opcional (cerrado por defecto para no abrumar) */}
             <section className="easy-card easy-card--optional">
               <button
                 type="button"
@@ -398,7 +369,7 @@ export default function EditorSidebar({
           </div>
         )}
 
-        {/* ══════════════ PASO 2: BOTONES ══════════════ */}
+        {/* ══════════════ PASO 2: BOTONES Y DIBUJOS DE LOS 3 ÍCONOS ══════════════ */}
         {activeStep === 'buttons' && (
           <div className="step-content">
             <section className="easy-card">
@@ -420,6 +391,67 @@ export default function EditorSidebar({
                 swatches={ICON_COLOR_SWATCHES}
                 onChange={applyUnifiedButtonIconColor}
               />
+            </section>
+
+            {/* Dibujo de los 3 íconos solicitados: Pantalla completa, i y Home */}
+            <section className="easy-card easy-card--featured">
+              <div className="easy-card-title">Dibujo de los 3 botones superiores</div>
+              <p className="easy-card-help">
+                Elige el dibujo que prefieras para Pantalla completa, Información (i) e Inicio.
+              </p>
+
+              <div className="icon-group">
+                <span className="simple-field-label">Pantalla completa</span>
+                <div className="icon-choice-grid">
+                  {FULLSCREEN_ICON_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`big-icon-btn ${theme.icons.fullscreen === opt.id ? 'is-active' : ''}`}
+                      onClick={() => updateIcons({ fullscreen: opt.id })}
+                    >
+                      <span className="big-icon-glyph">
+                        {renderFullscreenIcon(opt.id, false, 26)}
+                      </span>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="icon-group">
+                <span className="simple-field-label">Botón Información (i)</span>
+                <div className="icon-choice-grid">
+                  {INFO_ICON_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`big-icon-btn ${theme.icons.info === opt.id ? 'is-active' : ''}`}
+                      onClick={() => updateIcons({ info: opt.id })}
+                    >
+                      <span className="big-icon-glyph">{renderInfoIcon(opt.id, 25)}</span>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="icon-group">
+                <span className="simple-field-label">Botón Inicio (Home)</span>
+                <div className="icon-choice-grid">
+                  {HOME_ICON_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`big-icon-btn ${theme.icons.home === opt.id ? 'is-active' : ''}`}
+                      onClick={() => updateIcons({ home: opt.id })}
+                    >
+                      <span className="big-icon-glyph">{renderHomeIcon(opt.id, 26)}</span>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </section>
 
             <section className="easy-card">
@@ -448,7 +480,7 @@ export default function EditorSidebar({
             </section>
 
             <section className="easy-card">
-              <div className="easy-card-title">Forma de los botones</div>
+              <div className="easy-card-title">Forma y cajas de apuesta</div>
               <div className="choice-row-3">
                 {(
                   [
@@ -484,7 +516,6 @@ export default function EditorSidebar({
               />
             </section>
 
-            {/* Ajuste fino por separado (opcional) */}
             <section className="easy-card easy-card--optional">
               <button
                 type="button"
@@ -585,255 +616,11 @@ export default function EditorSidebar({
             </section>
           </div>
         )}
-
-        {/* ══════════════ PASO 3: ÍCONOS ══════════════ */}
-        {activeStep === 'icons' && (
-          <div className="step-content">
-            <section className="easy-card">
-              <div className="easy-card-title">Cambiar todos los íconos juntos</div>
-              <div className="choice-row-3">
-                {ICON_PACKS.map((pack) => (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    className="med-choice-btn"
-                    onClick={() => updateIcons(pack.icons)}
-                  >
-                    {pack.id === 'original'
-                      ? 'Original'
-                      : pack.id === 'modern-minimal'
-                        ? 'Moderno'
-                        : 'Llamativo'}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <section className="easy-card">
-              <div className="easy-card-title">Íconos de los botones del juego</div>
-              <p className="easy-card-help">
-                Al tocar una opción, la pantalla derecha muestra el cambio al instante.
-              </p>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Botón Inicio</span>
-                <div className="icon-choice-grid">
-                  {HOME_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.home === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ home: opt.id }, 'game')}
-                    >
-                      <span className="big-icon-glyph">{renderHomeIcon(opt.id, 26)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Pantalla Completa</span>
-                <div className="icon-choice-grid">
-                  {FULLSCREEN_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.fullscreen === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ fullscreen: opt.id }, 'game')}
-                    >
-                      <span className="big-icon-glyph">
-                        {renderFullscreenIcon(opt.id, false, 26)}
-                      </span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Botón Información</span>
-                <div className="icon-choice-grid">
-                  {INFO_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.info === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ info: opt.id }, 'game')}
-                    >
-                      <span className="big-icon-glyph">{renderInfoIcon(opt.id, 25)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Botón grande Jugar</span>
-                <div className="icon-choice-grid">
-                  {SPIN_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.spin === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ spin: opt.id }, 'game')}
-                    >
-                      <span className="big-icon-text-only">{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Botón Sonido</span>
-                <div className="icon-choice-grid">
-                  {SOUND_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.sound === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ sound: opt.id }, 'game')}
-                    >
-                      <span className="big-icon-glyph">{renderSoundIcon(opt.id, true, 26)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Botón Rápido (Turbo)</span>
-                <div className="icon-choice-grid">
-                  {TURBO_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.turbo === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ turbo: opt.id }, 'game')}
-                    >
-                      <span className="big-icon-glyph">{renderTurboIcon(opt.id, 26)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Subir y bajar apuesta</span>
-                <div className="icon-choice-grid">
-                  {BET_ADJUST_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.betAdjust === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ betAdjust: opt.id }, 'game')}
-                    >
-                      <span className="big-icon-glyph big-icon-pair">
-                        {renderBetAdjustGlyph(opt.id, 'minus')}
-                        {renderBetAdjustGlyph(opt.id, 'plus')}
-                      </span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            <section className="easy-card">
-              <div className="easy-card-title">Íconos dentro de las ventanas</div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Cerrar ventana</span>
-                <div className="icon-choice-grid icon-choice-grid--3">
-                  {MODAL_CLOSE_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.modalClose === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ modalClose: opt.id }, 'modal-howToWin')}
-                    >
-                      <span className="big-icon-glyph">{renderModalCloseIcon(opt.id, 24)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Pestaña Ajustes</span>
-                <div className="icon-choice-grid icon-choice-grid--3">
-                  {SETTINGS_TAB_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.settingsTab === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ settingsTab: opt.id }, 'modal-settings')}
-                    >
-                      <span className="big-icon-glyph">{renderSettingsTabIcon(opt.id, 24)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Ver jugada (Historial)</span>
-                <div className="icon-choice-grid">
-                  {REPLAY_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.replayEye === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ replayEye: opt.id }, 'modal-history')}
-                    >
-                      <span className="big-icon-glyph">{renderReplayIcon(opt.id, 24)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Compra Automática</span>
-                <div className="icon-choice-grid">
-                  {BUY_AUTO_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.buyAuto === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ buyAuto: opt.id }, 'modal-buy')}
-                    >
-                      <span className="big-icon-glyph">{renderBuyAutoIcon(opt.id, 26)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="icon-group">
-                <span className="simple-field-label">Compra Manual</span>
-                <div className="icon-choice-grid">
-                  {BUY_MANUAL_ICON_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`big-icon-btn ${theme.icons.buyManual === opt.id ? 'is-active' : ''}`}
-                      onClick={() => updateIcons({ buyManual: opt.id }, 'modal-buy')}
-                    >
-                      <span className="big-icon-glyph">{renderBuyManualIcon(opt.id, 26)}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
       </div>
 
-      {/* Pie guiado paso a paso */}
+      {/* Pie guiado en 2 pasos */}
       <div className="sidebar-footer">
-        {activeStep === 'modals' && (
+        {activeStep === 'modals' ? (
           <button
             type="button"
             className="step-footer-btn step-footer-btn--primary"
@@ -841,9 +628,7 @@ export default function EditorSidebar({
           >
             Siguiente: Elegir botones →
           </button>
-        )}
-
-        {activeStep === 'buttons' && (
+        ) : (
           <div className="step-footer-split">
             <button
               type="button"
@@ -851,25 +636,6 @@ export default function EditorSidebar({
               onClick={() => onStepChange('modals')}
             >
               ← Ventanas
-            </button>
-            <button
-              type="button"
-              className="step-footer-btn step-footer-btn--primary"
-              onClick={() => onStepChange('icons')}
-            >
-              Siguiente: Íconos →
-            </button>
-          </div>
-        )}
-
-        {activeStep === 'icons' && (
-          <div className="step-footer-split">
-            <button
-              type="button"
-              className="step-footer-btn"
-              onClick={() => onStepChange('buttons')}
-            >
-              ← Botones
             </button>
             <button
               type="button"
